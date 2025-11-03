@@ -1,0 +1,26 @@
+{
+  "name": "quick-giger",
+  "version": "0.1.0",
+  "description": "Quickly create Giger",
+  "bin": "./quick-giger.mjs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sahil-grover-deel/quick-giger.git"
+  },
+  "keywords": [
+    "git",
+    "cli"
+  ],
+  "author": "Sahil Grover <sahil.grover@deel.com>",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/sahil-grover-deel/quick-giger/issues"
+  },
+  "homepage": "https://github.com/sahil-grover-deel/quick-giger#readme",
+  "dependencies": {
+    "chalk": "^5.4.1",
+    "dotenv": "^16.4.7",
+    "enquirer": "~2.4.1",
+    "open": "^10.1.0"
+  }
+}
