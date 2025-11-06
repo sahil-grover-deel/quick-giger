@@ -11,6 +11,24 @@ import open from 'open';
 
 const VERSION = '0.1.0';
 
+// Allowed services list
+const ALLOWED_SERVICES = [
+  'admin',
+  'frontend',
+  'backend',
+  'benefits',
+  'employment',
+  'eor-experience',
+  'mobility',
+  'fx-rate-mesh',
+  'pdf',
+  'mail',
+  'email-template-manager',
+  'upload',
+  'deel-gateway',
+  'hr-suite',
+];
+
 process.on('unhandledRejection', error => {
   console.error('Unhandled rejection, aborting', error);
   process.exit(1);
@@ -270,6 +288,14 @@ async function parseServiceShas(repositories, hrSuiteBranch, verbose = false) {
   const services = [];
 
   for (const [serviceName, branches] of Object.entries(repositories)) {
+    // Skip services not in the allowed list
+    if (!ALLOWED_SERVICES.includes(serviceName)) {
+      if (verbose) {
+        console.log(`  [verbose] Skipping service: ${serviceName} (not in allowed list)`);
+      }
+      continue;
+    }
+
     let branchName = 'dev';
     let sha = null;
     let latestTimestamp = null;
@@ -374,16 +400,11 @@ function buildDeployPayload(services, verbose = false) {
                   ? '1.0.0' : '',
   }));
 
-  return {
-    title,
-    expiry: expiryString,
-    services: deployServices,
-    databases: ['deel_all3m_pg16', 'mail_empty_pg16', 'spicedb_allfull_pg16'],
-    natsJetstreamConfigVersion: '1.0.0',
-    enableNatsPersistentStorage: false,
-    deploymentStrategy: 'v6',
-    values: {
-      backend: {
+  // Build values object dynamically for allowed services only
+  const values = {};
+  for (const serviceName of ALLOWED_SERVICES) {
+    if (serviceName === 'backend') {
+      values[serviceName] = {
         deployment: {
           env: {
             LOG_LEVEL: 'info',
@@ -394,49 +415,29 @@ function buildDeployPayload(services, verbose = false) {
             enabled: true,
           },
         },
-      },
-      payrollProcessingWorker: { natsStreams: {} },
-      payrollDataSyncHub: { natsStreams: {} },
-      adjustments: { natsStreams: {} },
-      'eor-experience': { natsStreams: {} },
-      expenseCards: { natsStreams: {} },
-      'earned-wage-access': { natsStreams: {} },
-      'ops-workbench': { natsStreams: {} },
-      treasury: { natsStreams: {} },
-      mobility: { natsStreams: {} },
-      onboarding: { natsStreams: {} },
-      payments: { natsStreams: {} },
-      'payments-admin': { natsStreams: {} },
-      'payments-orchestrator': { natsStreams: {} },
-      verifications: { natsStreams: {} },
-      'payroll-inputs-core': { natsStreams: {} },
-      ats: { natsStreams: {} },
-      'time-off': { natsStreams: {} },
-      'time-tracking': { natsStreams: {} },
-      'payroll-g2n': { natsStreams: {} },
-      'payroll-control-center': { natsStreams: {} },
-      employment: { natsStreams: {} },
-      etl: { natsStreams: {} },
-      'general-ledger': { natsStreams: {} },
-      peo: { natsStreams: {} },
-      benefits: { natsStreams: {} },
-      integrations: { natsStreams: {} },
-      'ai-core': { natsStreams: {} },
-      'plugins-platform': { natsStreams: {} },
-      'payroll-management': { natsStreams: {} },
-      'prm-experience-api': { natsStreams: {} },
-      'payroll-change-logs': { natsStreams: {} },
-      cdd: { natsStreams: {} },
-      'hr-suite': {
+      };
+    } else if (serviceName === 'hr-suite') {
+      values[serviceName] = {
         natsStreams: {
           default: {
             enabled: true,
           },
         },
-      },
-      'wallets-management': { natsStreams: {} },
-      'output-payroll-components': { natsStreams: {} },
-    },
+      };
+    } else {
+      values[serviceName] = { natsStreams: {} };
+    }
+  }
+
+  return {
+    title,
+    expiry: expiryString,
+    services: deployServices,
+    databases: ['deel_all3m_pg16', 'mail_empty_pg16', 'spicedb_allfull_pg16'],
+    natsJetstreamConfigVersion: '1.0.0',
+    enableNatsPersistentStorage: false,
+    deploymentStrategy: 'v6',
+    values,
   };
 }
 
