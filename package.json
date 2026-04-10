@@ -2,7 +2,11 @@
   "name": "quick-giger",
   "version": "0.1.0",
   "description": "Quickly create Giger",
+  "type": "module",
   "bin": "./quick-giger.mjs",
+  "scripts": {
+    "test": "node --test"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/sahil-grover-deel/quick-giger.git"
@@ -21,6 +25,10 @@
     "chalk": "^5.4.1",
     "dotenv": "^16.4.7",
     "enquirer": "~2.4.1",
+    "express": "^4.21.2",
     "open": "^10.1.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
   }
 }
